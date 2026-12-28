@@ -1,0 +1,157 @@
+{
+    // Ctrl+Shift+B lists the tasks in the "build" group. None is the default, so it always asks.
+    // The others are under "Tasks: Run Task" in the Command Palette.
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Build all",
+            "type": "process",
+            "command": "make",
+            "group": "build",
+            "presentation": { "clear": true, "revealProblems": "onProblem" },
+            "problemMatcher": [
+                {
+                    // file.c(6, 9) : error 3005: message
+                    "owner": "oscar64",
+                    "source": "oscar64",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "^(.+?)\\((\\d+),\\s*(\\d+)\\)\\s*:\\s*(error|warning|info)\\s+(\\d+):\\s*(.*)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3,
+                        "severity": 4,
+                        "code": 5,
+                        "message": 6
+                    }
+                },
+                {
+                    // file.asm:3:13: error: message
+                    "owner": "64tass",
+                    "source": "64tass",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "^(.+?):(\\d+):(\\d+):\\s*(?:fatal )?(error|warning):\\s*(.*)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3,
+                        "severity": 4,
+                        "message": 5
+                    }
+                },
+                {
+                    // file.bas line 2: message    (from build-prg.ps1, with PowerShell's colour codes around it)
+                    "owner": "build-prg",
+                    "source": "build-prg",
+                    "severity": "error",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "(?:^|[\\s|]|\\x1b\\[[0-9;]*m)([^\\s|\\x1b]+\\.bas) line (\\d+): ([^\\x1b]*)",
+                        "file": 1,
+                        "line": 2,
+                        "message": 3
+                    }
+                }
+            ]
+        },
+        {
+            "label": "Build this file",
+            "type": "process",
+            "command": "make",
+            "args": ["${relativeFileDirname}/${fileBasenameNoExtension}.prg"],
+            "presentation": { "clear": true, "revealProblems": "onProblem" },
+            // The same three as in "Build all". Tasks can't share them, so change both.
+            "problemMatcher": [
+                {
+                    "owner": "oscar64",
+                    "source": "oscar64",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "^(.+?)\\((\\d+),\\s*(\\d+)\\)\\s*:\\s*(error|warning|info)\\s+(\\d+):\\s*(.*)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3,
+                        "severity": 4,
+                        "code": 5,
+                        "message": 6
+                    }
+                },
+                {
+                    "owner": "64tass",
+                    "source": "64tass",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "^(.+?):(\\d+):(\\d+):\\s*(?:fatal )?(error|warning):\\s*(.*)$",
+                        "file": 1,
+                        "line": 2,
+                        "column": 3,
+                        "severity": 4,
+                        "message": 5
+                    }
+                },
+                {
+                    "owner": "build-prg",
+                    "source": "build-prg",
+                    "severity": "error",
+                    "fileLocation": ["autodetect", "${workspaceFolder}"],
+                    "pattern": {
+                        "regexp": "(?:^|[\\s|]|\\x1b\\[[0-9;]*m)([^\\s|\\x1b]+\\.bas) line (\\d+): ([^\\x1b]*)",
+                        "file": 1,
+                        "line": 2,
+                        "message": 3
+                    }
+                }
+            ]
+        },
+        {
+            // Resets the C64, so anything unsaved on it is lost.
+            "label": "Run this file on the C64U (resets the C64)",
+            "type": "process",
+            "command": "make",
+            "args": ["run", "P=${relativeFileDirname}/${fileBasenameNoExtension}"],
+            // One after the other, stopping if one fails, so a failed build doesn't open the viewer.
+            // Take out "Viewer" to run without it.
+            "dependsOn": ["Build this file", "Viewer"],
+            "dependsOrder": "sequence",
+            "group": "build",
+            "presentation": { "clear": true },
+            "problemMatcher": []
+        },
+        {
+            // Close the viewer's window, not this terminal, so it can stop the video stream.
+            "label": "Viewer",
+            "type": "process",
+            "command": "make",
+            "args": ["viewer"],
+            "isBackground": true,
+            "presentation": { "panel": "dedicated", "reveal": "silent" },
+            // Finds no errors. It only tells VS Code that the viewer is starting, so that "Run this
+            // file" goes on without waiting for the viewer to close. (?!) never matches anything.
+            "problemMatcher": {
+                "owner": "viewer",
+                "pattern": { "regexp": "(?!)(.*):(\\d+):(.*)", "file": 1, "line": 2, "message": 3 },
+                "background": {
+                    "activeOnStart": true,
+                    "beginsPattern": "(?!)",
+                    "endsPattern": "viewer\\.ps1"
+                }
+            }
+        },
+        {
+            // Can't run while the viewer is open.
+            "label": "Screenshot",
+            "type": "process",
+            "command": "pwsh",
+            "args": ["-NoProfile", "-File", "screenshot.ps1"],
+            "problemMatcher": []
+        },
+        {
+            "label": "C64U menu",
+            "type": "process",
+            "command": "make",
+            "args": ["menu"],
+            "presentation": { "panel": "dedicated", "focus": true },
+            "problemMatcher": []
+        }
+    ]
+}

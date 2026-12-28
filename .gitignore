@@ -1,0 +1,8 @@
+# Compiler listings and maps
+/build/
+
+# Pictures from screenshot.ps1 and the viewer
+/screenshots/
+
+# Your own settings, copied from env.example
+.env

@@ -1,0 +1,29 @@
+{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "Oscar64 (C64)",
+            "includePath": [
+                "${workspaceFolder}/build/oscar64/include"
+            ],
+            "defines": [
+                "__OSCAR64C__=1",
+                "__C64__=1",
+                "bool=_Bool",
+                "true=1",
+                "false=0",
+                "__interrupt=",
+                "__hwinterrupt=",
+                "__native=",
+                "__zeropage=",
+                "__striped=",
+                "__noinline=",
+                "__forceinline=",
+                "__export="
+            ],
+            "compilerPath": "",
+            "cStandard": "c17",
+            "intelliSenseMode": "windows-msvc-x86"
+        }
+    ]
+}

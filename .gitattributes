@@ -1,0 +1,12 @@
+# Text files use LF line endings on every PC
+* text=auto eol=lf
+
+# Never convert these: changing one byte breaks a C64 program
+*.prg binary
+*.crt binary
+*.d64 binary
+*.sid binary
+*.png binary
+
+# Personal settings: "git archive" leaves them out, so use it to make a copy for others
+.env export-ignore

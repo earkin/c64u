@@ -1,0 +1,13 @@
+{
+    // Oscar64's headers are C. VS Code assumes C++ for .h files.
+    "files.associations": {
+        "*.h": "c"
+    },
+    // Use only the tasks in tasks.json. Asking extensions for theirs fails with an 'indexOf' error,
+    // and the C/C++ extension's build tasks can't build C64 programs anyway.
+    "task.autoDetect": "off",
+    // Compiler listings and maps
+    "files.exclude": {
+        "build": true
+    }
+}

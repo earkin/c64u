@@ -1,0 +1,6 @@
+{
+    // VS Code offers to install these when the folder is opened
+    "recommendations": [
+        "ms-vscode.cpptools"    // C/C++: opens Oscar64's headers and checks the code
+    ]
+}
